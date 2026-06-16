@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VTravel · Quotation Builder</title>
+<!-- Google Fonts must be in <head> as <link>, not @import inside <style> -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* ── DESIGN TOKENS ───────────────────────────────────────────────── */
+:root {
+  --navy:         #0B1929;
+  --navy-light:   #122841;
+  --navy-mid:     #0E1E30;
+  --navy-deep:    #060E18;
+  --gold:         #D4A843;
+  --gold-bright:  #EEC65F;
+  --gold-deep:    #A07828;
+  --gold-dim:     #6E5219;
+  --gold-faint:   #2D2009;
+  --cream:        #F5EBD0;
+  --cream-soft:   #EDE0C0;
+  --red-dim:      rgba(210,100,100,0.85);
+  --text-muted:   rgba(245,235,208,0.45);
+  --fd: 'Cormorant Garamond', 'Palatino Linotype', Georgia, serif;
+  --fb: 'EB Garamond', Georgia, serif;
+  --fu: 'Helvetica Neue', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  font-family: var(--fb);
+  color: var(--cream);
+  background: #080F1A;
+}
+
+/* ── APP SHELL ───────────────────────────────────────────────────── */
+.app {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  grid-template-rows: 52px 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── TOPBAR ──────────────────────────────────────────────────────── */
+.topbar {
+  grid-column: 1 / -1;
+  background: var(--navy);
+  border-bottom: 1px solid var(--gold-faint);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  gap: 16px;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.topbar-v-box {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--gold-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.topbar-v-letter {
+  font-family: var(--fd);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--gold);
+  line-height: 1;
+  margin-top: -2px;
+}
+
+.topbar-words {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.topbar-words-main {
+  font-family: var(--fd);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 5px;
+  color: var(--cream);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.topbar-words-sub {
+  font-family: var(--fu);
+  font-size: 8px;
+  letter-spacing: 2.5px;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.topbar-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--gold-faint);
+}
+
+.topbar-tool {
+  font-family: var(--fu);
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  font-family: var(--fu);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 7px 16px;
+  border-radius: 2px;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--gold-dim);
+  border: 1px solid var(--gold-dim);
+}
+.btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+.btn-gold {
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  font-weight: 700;
+}
+.btn-gold:hover { background: var(--gold-bright); }
+
+/* ── SIDEBAR ─────────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--navy);
+  border-right: 1px solid var(--gold-faint);
+  overflow-y: auto;
+  padding: 20px 18px 56px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-faint) transparent;
+}
+
+.s-section { margin-bottom: 24px; }
+
+.s-label {
+  font-family: var(--fu);
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--gold-faint);
+  margin-bottom: 12px;
+}
+
+.fg { margin-bottom: 10px; }
+.fg label {
+  display: block;
+  font-family: var(--fu);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.fg input, .fg textarea, .fg select {
+  width: 100%;
+  background: var(--navy-mid);
+  border: 1px solid var(--gold-faint);
+  color: var(--cream);
+  font-family: var(--fb);
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 1px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.fg input:focus, .fg textarea:focus, .fg select:focus { border-color: var(--gold); }
+.fg input::placeholder, .fg textarea::placeholder { color: var(--gold-dim); opacity: 0.55; }
+.fg textarea { resize: vertical; min-height: 68px; }
+.fg input[readonly] {
+  color: var(--gold);
+  background: rgba(212,168,67,0.04);
+  border-color: var(--gold-faint);
+  cursor: default;
+}
+.fg select option { background: var(--navy-mid); }
+
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Currency row */
+.cur-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cur-row .cur-label {
+  font-family: var(--fu); font-size: 9px; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text-muted); white-space: nowrap;
+}
+.cur-row select {
+  width: 100px; background: var(--navy-mid); border: 1px solid var(--gold-faint);
+  color: var(--cream); font-family: var(--fb); font-size: 13px;
+  padding: 7px 8px; border-radius: 1px; outline: none;
+}
+.cur-row select:focus { border-color: var(--gold); }
+
+/* Line items sidebar */
+.li-list { margin-bottom: 8px; }
+.li-card {
+  background: var(--navy-mid);
+  border: 1px solid var(--gold-faint);
+  padding: 10px;
+  margin-bottom: 6px;
+  border-radius: 1px;
+}
+.li-row1 { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 6px; }
+.li-name-wrap { flex: 1; min-width: 0; }
+.li-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--gold-faint);
+  color: var(--cream);
+  font-family: var(--fb);
+  font-size: 13px;
+  padding: 3px 0;
+  outline: none;
+}
+.li-input:focus { border-bottom-color: var(--gold); }
+.li-input::placeholder { color: var(--gold-dim); opacity: 0.5; }
+.li-desc { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.li-num-wrap { display: flex; flex-direction: column; align-items: center; }
+.li-num-label {
+  font-family: var(--fu); font-size: 8px; letter-spacing: 1px;
+  color: var(--gold-dim); text-transform: uppercase; margin-bottom: 2px;
+}
+.li-num {
+  width: 50px; text-align: center;
+  background: transparent; border: 1px solid var(--gold-faint);
+  color: var(--cream); font-family: var(--fb); font-size: 12px;
+  padding: 4px 4px; outline: none; border-radius: 1px;
+}
+.li-num:focus { border-color: var(--gold); }
+.li-del {
+  background: none; border: none; color: var(--gold-faint);
+  cursor: pointer; font-size: 16px; line-height: 1; padding: 2px 4px;
+  transition: color 0.15s; flex-shrink: 0; margin-top: 2px;
+}
+.li-del:hover { color: #e74c3c; }
+.li-total-row {
+  display: flex; justify-content: flex-end; align-items: center; gap: 6px;
+  padding-top: 4px; border-top: 1px solid var(--gold-faint);
+}
+.li-total-label {
+  font-family: var(--fu); font-size: 8px; letter-spacing: 1px;
+  color: var(--text-muted); text-transform: uppercase;
+}
+.li-total-val {
+  font-family: var(--fd); font-size: 13px; color: var(--gold);
+}
+
+.add-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--gold-faint);
+  color: var(--gold-dim);
+  font-family: var(--fu); font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 9px; cursor: pointer; border-radius: 1px;
+  transition: all 0.15s;
+}
+.add-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ── PREVIEW PANE ────────────────────────────────────────────────── */
+.preview-pane {
+  background: #0D1520;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 20px 80px;
+}
+
+.preview-bar {
+  width: 100%;
+  max-width: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.preview-bar-label {
+  font-family: var(--fu); font-size: 9px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text-muted);
+}
+
+.zoom-row { display: flex; align-items: center; gap: 6px; }
+.zoom-btn {
+  background: var(--navy); border: 1px solid var(--gold-faint);
+  color: var(--gold-dim); width: 26px; height: 26px; border-radius: 1px;
+  cursor: pointer; font-size: 14px; display: flex;
+  align-items: center; justify-content: center; transition: all 0.15s;
+}
+.zoom-btn:hover { border-color: var(--gold); color: var(--gold); }
+.zoom-val {
+  font-family: var(--fu); font-size: 10px; color: var(--text-muted);
+  width: 40px; text-align: center;
+}
+
+/* ── QUOTE DOCUMENT ──────────────────────────────────────────────── */
+.qdoc-wrap {
+  transform-origin: top center;
+  /* width set by JS */
+}
+
+.qdoc {
+  width: 794px;
+  background: var(--navy);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.7);
+  position: relative;
+}
+
+/* HERO */
+.qhero {
+  height: 240px;
+  background: linear-gradient(150deg, #162338 0%, var(--navy) 55%, var(--navy-deep) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.qhero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 65% 55% at 50% 42%, rgba(212,168,67,0.09) 0%, transparent 68%);
+}
+.qhero-wm {
+  position: absolute;
+  font-family: var(--fd); font-size: 340px; font-weight: 300;
+  color: rgba(212,168,67,0.035); line-height: 1;
+  top: -55px; left: 50%; transform: translateX(-50%);
+  user-select: none; pointer-events: none;
+}
+.qhero-v {
+  font-family: var(--fd); font-size: 64px; font-weight: 400;
+  color: var(--gold); line-height: 1; position: relative; z-index: 1;
+  text-shadow: 0 2px 20px rgba(212,168,67,0.25);
+}
+.qhero-rule {
+  width: 100px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  margin: 10px 0; position: relative; z-index: 1;
+}
+.qhero-dia {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%) rotate(45deg);
+  width: 5px; height: 5px; background: var(--gold);
+}
+.qhero-tag {
+  font-family: var(--fd); font-size: 11px; letter-spacing: 5px;
+  color: var(--gold-dim); text-transform: uppercase;
+  position: relative; z-index: 1;
+}
+
+/* BODY */
+.qbody { padding: 36px 52px 52px; }
+
+/* Header row — client left, ref right */
+.qhead {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 24px; margin-bottom: 32px; padding-bottom: 24px;
+  border-bottom: 1px solid var(--gold-faint);
+}
+.qhead-right { text-align: right; }
+
+.qlabel {
+  font-family: var(--fu); font-size: 8.5px;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--gold-dim); margin-bottom: 3px;
+}
+.qval-lg {
+  font-family: var(--fd); font-size: 20px;
+  color: var(--cream); font-weight: 400; line-height: 1.2;
+}
+.qval-sm {
+  font-family: var(--fb); font-size: 13px;
+  color: var(--cream-soft); line-height: 1.5;
+}
+.qspace { margin-top: 10px; }
+
+/* Greeting */
+.qgreet { margin-bottom: 28px; }
+.qgreet-name {
+  font-family: var(--fd); font-size: 28px; font-weight: 400;
+  color: var(--cream); margin-bottom: 4px; line-height: 1.2;
+}
+.qgreet-note {
+  font-family: var(--fd); font-style: italic; font-size: 14px;
+  color: var(--text-muted); line-height: 1.6;
+}
+
+/* Section heading */
+.qsec {
+  font-family: var(--fu); font-size: 8.5px; letter-spacing: 3.5px;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+}
+.qsec::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--gold-faint), transparent);
+}
+
+/* Journey overview card */
+.journey-card {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 0; margin-bottom: 28px;
+  border: 1px solid var(--gold-faint);
+  border-left: 3px solid var(--gold);
+  background: linear-gradient(135deg, #122238, var(--navy-mid));
+}
+.jc-item {
+  padding: 14px 18px;
+}
+.jc-item:not(:last-child) { border-right: 1px solid var(--gold-faint); }
+.jc-label {
+  font-family: var(--fu); font-size: 8px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--gold-dim); margin-bottom: 5px;
+}
+.jc-val {
+  font-family: var(--fd); font-size: 16px;
+  color: var(--cream); font-weight: 400; line-height: 1.3;
+}
+
+/* Pricing table */
+.ptable {
+  width: 100%; border-collapse: collapse;
+  margin-bottom: 4px;
+}
+.ptable thead tr { border-bottom: 1px solid var(--gold-dim); }
+.ptable th {
+  font-family: var(--fu); font-size: 8px; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--gold-dim);
+  padding: 0 8px 8px 0; font-weight: 400; text-align: left;
+}
+.ptable th.r { text-align: right; }
+.ptable th.c { text-align: center; }
+.ptable th:first-child { padding-left: 0; }
+.ptable tbody tr { border-bottom: 1px solid rgba(45,32,9,0.6); }
+.ptable tbody tr:last-child { border-bottom: none; }
+.ptable td {
+  padding: 11px 8px 11px 0;
+  font-family: var(--fb); font-size: 13px;
+  color: var(--cream-soft); vertical-align: top;
+}
+.ptable td:first-child { padding-left: 0; }
+.ptable td.r { text-align: right; }
+.ptable td.c { text-align: center; color: var(--text-muted); }
+.ptable td.muted { color: var(--text-muted); font-size: 12px; }
+.p-name {
+  font-family: var(--fd); font-size: 15px;
+  color: var(--cream); display: block; margin-bottom: 1px;
+}
+.p-desc {
+  font-family: var(--fb); font-style: italic;
+  font-size: 11px; color: var(--text-muted);
+}
+.p-amount {
+  font-family: var(--fd); font-size: 15px;
+  color: var(--cream); text-align: right;
+}
+
+/* Totals block */
+.totals-wrap {
+  display: flex; justify-content: flex-end;
+  margin-top: 6px; margin-bottom: 32px;
+}
+.totals-inner { width: 240px; }
+.totals-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 6px 0; border-bottom: 1px solid var(--gold-faint);
+  font-family: var(--fb); font-size: 13px; color: var(--text-muted);
+}
+.totals-row:last-child { border-bottom: none; }
+.totals-row.grand {
+  border-top: 1.5px solid var(--gold-dim);
+  border-bottom: none; margin-top: 4px; padding-top: 12px;
+}
+.totals-row.grand .tl {
+  font-family: var(--fd); font-size: 18px; color: var(--cream); font-weight: 400;
+}
+.totals-row.grand .tv {
+  font-family: var(--fd); font-size: 22px; color: var(--gold); font-weight: 400;
+}
+
+/* Inclusions / Exclusions */
+.ie-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--gold-faint); margin-bottom: 28px;
+}
+.ie-col:first-child { border-right: 1px solid var(--gold-faint); }
+.ie-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 16px;
+  font-family: var(--fu); font-size: 8px;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  border-bottom: 1px solid var(--gold-faint);
+}
+.ie-head.inc { background: rgba(212,168,67,0.06); color: var(--gold); }
+.ie-head.exc { background: rgba(180,50,50,0.05); color: var(--red-dim); }
+.ie-list { list-style: none; padding: 4px 0 10px; margin: 0; }
+.ie-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 6px 16px;
+  font-family: var(--fb); font-size: 12.5px;
+  color: var(--cream-soft); line-height: 1.4;
+  border-bottom: 1px solid rgba(45,32,9,0.35);
+}
+.ie-item:last-child { border-bottom: none; }
+.ie-dot {
+  flex-shrink: 0; width: 12px; height: 12px;
+  margin-top: 2px; position: relative;
+}
+.inc .ie-dot::before, .ie-item.inc-i .ie-dot::before {
+  content: ''; position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%) rotate(45deg);
+  width: 5px; height: 5px; background: var(--gold); opacity: 0.75;
+}
+.ie-item.exc-i .ie-dot::before {
+  content: ''; position: absolute;
+  top: 50%; left: 0;
+  transform: translateY(-50%);
+  width: 8px; height: 1.5px; background: var(--red-dim); opacity: 0.75;
+}
+.ie-empty {
+  padding: 10px 16px; font-family: var(--fb);
+  font-style: italic; font-size: 12px; color: var(--text-muted);
+  list-style: none;
+}
+
+/* Personal note */
+.qnote {
+  border-left: 2px solid var(--gold-dim);
+  background: linear-gradient(135deg, rgba(212,168,67,0.04), transparent);
+  padding: 14px 18px; margin-bottom: 28px;
+}
+.qnote p {
+  font-family: var(--fd); font-style: italic;
+  font-size: 15px; line-height: 1.7; color: var(--cream-soft);
+}
+
+/* Validity */
+.valid-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 14px; margin-bottom: 36px;
+}
+.valid-card {
+  background: var(--navy-mid);
+  border: 1px solid var(--gold-faint);
+  padding: 13px 16px;
+}
+
+/* Footer */
+.qfooter {
+  padding-top: 22px; border-top: 1px solid var(--gold-faint);
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 16px;
+}
+.qf-contact {
+  font-family: var(--fb); font-size: 11.5px;
+  color: var(--gold-dim); line-height: 1.8;
+}
+.qf-v {
+  font-family: var(--fd); font-size: 36px;
+  color: var(--gold); opacity: 0.5; text-align: center;
+}
+.qf-right {
+  text-align: right; font-family: var(--fb);
+  font-style: italic; font-size: 11px;
+  color: var(--gold-dim); line-height: 1.8;
+}
+
+/* ── MODAL ───────────────────────────────────────────────────────── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.72); z-index: 900;
+  align-items: center; justify-content: center;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--navy); border: 1px solid var(--gold-dim);
+  width: 460px; padding: 32px; border-radius: 2px;
+}
+.modal-h { font-family: var(--fd); font-size: 22px; color: var(--cream); margin-bottom: 4px; }
+.modal-sub {
+  font-family: var(--fb); font-style: italic;
+  font-size: 13px; color: var(--text-muted); margin-bottom: 22px;
+}
+.sh-opt {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px; border: 1px solid var(--gold-faint);
+  margin-bottom: 8px; cursor: pointer; transition: all 0.15s;
+}
+.sh-opt:hover { border-color: var(--gold); background: var(--navy-mid); }
+.sh-icon {
+  width: 40px; height: 40px; background: var(--gold-faint);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.sh-title { font-family: var(--fd); font-size: 17px; color: var(--cream); }
+.sh-desc { font-family: var(--fb); font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+.modal-close {
+  margin-top: 16px; width: 100%; background: transparent;
+  border: 1px solid var(--gold-faint); color: var(--text-muted);
+  font-family: var(--fu); font-size: 9px; letter-spacing: 2px;
+  text-transform: uppercase; padding: 10px; cursor: pointer;
+  transition: all 0.15s;
+}
+.modal-close:hover { border-color: var(--gold-dim); color: var(--gold-dim); }
+
+/* ── TOAST ───────────────────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: var(--navy-light); border: 1px solid var(--gold-dim);
+  border-left: 3px solid var(--gold);
+  padding: 12px 18px; font-family: var(--fu); font-size: 11px;
+  color: var(--cream); letter-spacing: 0.5px; z-index: 2000;
+  transform: translateX(120%); transition: transform 0.25s ease;
+  border-radius: 1px;
+}
+.toast.show { transform: translateX(0); }
+
+/* ── PRINT ───────────────────────────────────────────────────────── */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body { background: var(--navy) !important; height: auto; }
+  .app { display: block; height: auto; overflow: visible; }
+  .topbar, .sidebar, .preview-bar { display: none !important; }
+  .preview-pane { padding: 0; background: var(--navy) !important; display: block; }
+  .qdoc-wrap { transform: none !important; }
+  .qdoc { width: 100%; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-v-box"><span class="topbar-v-letter">V</span></div>
+      <div class="topbar-words">
+        <span class="topbar-words-main">VTravel</span>
+        <span class="topbar-words-sub">Luxury Travel Consultancy</span>
+      </div>
+      <div class="topbar-sep"></div>
+      <span class="topbar-tool">Quotation Builder</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="openShare()">✉ Share</button>
+      <button class="btn btn-ghost" onclick="copyLink()">⛓ Copy Link</button>
+      <button class="btn btn-gold" onclick="printDoc()">↓ Export PDF</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="s-section">
+      <div class="s-label">Client Details</div>
+      <div class="fg">
+        <label>Client Name</label>
+        <input id="clientName" type="text" placeholder="Mr & Mrs van der Berg" oninput="update()">
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label>Quote Ref</label>
+          <input id="quoteNum" type="text" placeholder="VT-2026-001" oninput="update()">
+        </div>
+        <div class="fg">
+          <label>Date Issued</label>
+          <input id="quoteDate" type="date" oninput="update()">
+        </div>
+      </div>
+      <div class="fg">
+        <label>Valid Until</label>
+        <input id="validUntil" type="date" oninput="update()">
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-label">Journey Details</div>
+      <div class="fg">
+        <label>Destination</label>
+        <input id="destination" type="text" placeholder="Switzerland" oninput="update()">
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label>Departure</label>
+          <input id="depDate" type="date" oninput="update()">
+        </div>
+        <div class="fg">
+          <label>Return</label>
+          <input id="retDate" type="date" oninput="update()">
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label>Travellers</label>
+          <input id="travellers" type="text" placeholder="2 Adults" oninput="update()">
+        </div>
+        <div class="fg">
+          <label>Duration <span id="dur-auto-tag" style="color:var(--gold);font-size:8px;letter-spacing:0;text-transform:none;display:none;">(auto)</span></label>
+          <input id="duration" type="text" placeholder="Auto from dates" oninput="update()">
+        </div>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-label">Itinerary &amp; Pricing</div>
+      <div class="cur-row">
+        <span class="cur-label">Currency</span>
+        <select id="currency" onchange="update()">
+          <option value="ZAR">ZAR — R</option>
+          <option value="USD">USD — $</option>
+          <option value="EUR">EUR — €</option>
+          <option value="GBP">GBP — £</option>
+        </select>
+      </div>
+      <div class="li-list" id="liList"></div>
+      <button class="add-btn" onclick="addLine()">+ Add Service / Item</button>
+    </div>
+
+    <div class="s-section">
+      <div class="s-label">Inclusions &amp; Exclusions</div>
+      <div class="fg">
+        <label>What's Included <span style="color:var(--text-muted);letter-spacing:0;text-transform:none;font-size:9px;">(comma or line separated)</span></label>
+        <textarea id="inclusions" placeholder="International flights&#10;Airport transfers&#10;5-star accommodation&#10;Daily breakfast" oninput="update()"></textarea>
+      </div>
+      <div class="fg">
+        <label>Not Included</label>
+        <textarea id="exclusions" placeholder="Travel insurance&#10;Personal expenses&#10;Optional excursions" oninput="update()"></textarea>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-label">Personal Message</div>
+      <div class="fg">
+        <textarea id="personalNote" placeholder="It was a pleasure speaking with you. This itinerary has been crafted specifically with your preferences in mind..." oninput="update()" style="min-height:90px;"></textarea>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-label">Consultant</div>
+      <div class="fg">
+        <label>Your Name</label>
+        <input id="cName" type="text" placeholder="Your name" oninput="update()">
+      </div>
+      <div class="fg">
+        <label>Email</label>
+        <input id="cEmail" type="email" placeholder="hello@vtravel.co.za" oninput="update()">
+      </div>
+      <div class="fg">
+        <label>Phone / WhatsApp</label>
+        <input id="cPhone" type="text" placeholder="+27 XX XXX XXXX" oninput="update()">
+      </div>
+      <div class="fg">
+        <label>Website URL</label>
+        <input id="cWeb" type="text" placeholder="vtravel.co.za" oninput="update()">
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- PREVIEW PANE -->
+  <main class="preview-pane" id="previewPane">
+
+    <div class="preview-bar">
+      <span class="preview-bar-label">Live Preview</span>
+      <div class="zoom-row">
+        <button class="zoom-btn" onclick="doZoom(-0.1)">−</button>
+        <span class="zoom-val" id="zoomVal">80%</span>
+        <button class="zoom-btn" onclick="doZoom(0.1)">+</button>
+      </div>
+    </div>
+
+    <div class="qdoc-wrap" id="qdocWrap">
+      <div class="qdoc" id="qdoc">
+
+        <!-- Hero -->
+        <div class="qhero">
+          <div class="qhero-wm">V</div>
+          <div class="qhero-v">V</div>
+          <div class="qhero-rule"><div class="qhero-dia"></div></div>
+          <div class="qhero-tag">Luxury Travel Consultancy</div>
+        </div>
+
+        <!-- Body -->
+        <div class="qbody">
+
+          <!-- Header: client + ref -->
+          <div class="qhead">
+            <div>
+              <div class="qlabel">Prepared For</div>
+              <div class="qval-lg" id="p-client">—</div>
+            </div>
+            <div class="qhead-right">
+              <div class="qlabel">Reference</div>
+              <div class="qval-sm" id="p-ref">—</div>
+              <div class="qlabel qspace">Date Issued</div>
+              <div class="qval-sm" id="p-date">—</div>
+              <div class="qlabel qspace">Valid Until</div>
+              <div class="qval-sm" id="p-valid">—</div>
+            </div>
+          </div>
+
+          <!-- Greeting -->
+          <div class="qgreet">
+            <div class="qgreet-name" id="p-greet">Dear Valued Client,</div>
+            <div class="qgreet-note" id="p-note">Your bespoke quotation has been carefully prepared by your dedicated VTravel consultant.</div>
+          </div>
+
+          <!-- Journey overview -->
+          <div class="qsec">Journey Overview</div>
+          <div class="journey-card">
+            <div class="jc-item">
+              <div class="jc-label">Destination</div>
+              <div class="jc-val" id="p-dest">—</div>
+            </div>
+            <div class="jc-item">
+              <div class="jc-label">Travel Dates</div>
+              <div class="jc-val" id="p-dates" style="font-size:13px;">—</div>
+            </div>
+            <div class="jc-item">
+              <div class="jc-label">Travellers · Duration</div>
+              <div class="jc-val" id="p-travdur" style="font-size:13px;">—</div>
+            </div>
+          </div>
+
+          <!-- Pricing -->
+          <div class="qsec">Itinerary &amp; Investment</div>
+          <table class="ptable">
+            <thead>
+              <tr>
+                <th>Service / Description</th>
+                <th class="c" style="width:50px;">Qty</th>
+                <th class="r" style="width:110px;">Unit Price</th>
+                <th class="r" style="width:120px;">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="p-lines">
+              <tr><td colspan="4" style="color:var(--text-muted);font-style:italic;padding:16px 0;">Add services in the sidebar to populate this table.</td></tr>
+            </tbody>
+          </table>
+
+          <!-- Totals -->
+          <div class="totals-wrap">
+            <div class="totals-inner">
+              <div class="totals-row">
+                <span class="tl">Subtotal</span>
+                <span class="tv" id="p-sub">—</span>
+              </div>
+              <div class="totals-row">
+                <span class="tl">Taxes &amp; Fees</span>
+                <span class="tv" id="p-tax">Included</span>
+              </div>
+              <div class="totals-row grand">
+                <span class="tl">Total Investment</span>
+                <span class="tv" id="p-total">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Personal note -->
+          <div class="qsec">A Note From Your Consultant</div>
+          <div class="qnote">
+            <p id="p-msg">Your bespoke quotation has been carefully prepared by your dedicated VTravel consultant.</p>
+          </div>
+
+          <!-- Inclusions / Exclusions -->
+          <div class="qsec">Inclusions &amp; Exclusions</div>
+          <div class="ie-grid">
+            <div class="ie-col">
+              <div class="ie-head inc">
+                <span style="font-size:10px;">✦</span> What's Included
+              </div>
+              <ul class="ie-list" id="p-inc"></ul>
+            </div>
+            <div class="ie-col">
+              <div class="ie-head exc">
+                <span style="font-size:10px;">—</span> Not Included
+              </div>
+              <ul class="ie-list" id="p-exc"></ul>
+            </div>
+          </div>
+
+          <!-- Validity -->
+          <div class="qsec">Terms &amp; Validity</div>
+          <div class="valid-grid">
+            <div class="valid-card">
+              <div class="jc-label">Quote Valid Until</div>
+              <div class="jc-val" style="font-size:15px;" id="p-valid2">—</div>
+            </div>
+            <div class="valid-card">
+              <div class="jc-label">To Confirm Your Booking</div>
+              <div class="jc-val" style="font-size:12px;line-height:1.5;">
+                Reply to this quotation or contact your consultant directly to proceed.
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="qfooter">
+            <div class="qf-contact" id="p-contact">
+              VTravel · Luxury Travel Consultancy<br>
+              hello@vtravel.co.za<br>
+              vtravel.co.za
+            </div>
+            <div class="qf-v">V</div>
+            <div class="qf-right">
+              <em>Sea the world differently.</em><br><br>
+              This quotation is confidential and<br>
+              prepared exclusively for the<br>
+              named recipient.
+            </div>
+          </div>
+
+        </div><!-- /qbody -->
+      </div><!-- /qdoc -->
+    </div><!-- /qdoc-wrap -->
+
+  </main>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="overlay" id="shareModal">
+  <div class="modal">
+    <div class="modal-h">Share Quotation</div>
+    <div class="modal-sub">Deliver this quotation directly to your client.</div>
+    <div class="sh-opt" onclick="exportPDF()">
+      <div class="sh-icon">📄</div>
+      <div><div class="sh-title">Export as PDF</div><div class="sh-desc">Download a print-ready branded PDF.</div></div>
+    </div>
+    <div class="sh-opt" onclick="emailQuote()">
+      <div class="sh-icon">✉</div>
+      <div><div class="sh-title">Open in Email</div><div class="sh-desc">Opens your mail client with quote details pre-filled.</div></div>
+    </div>
+    <div class="sh-opt" onclick="whatsappQuote()">
+      <div class="sh-icon">💬</div>
+      <div><div class="sh-title">Send via WhatsApp</div><div class="sh-desc">Share a summary message with total and reference.</div></div>
+    </div>
+    <div class="sh-opt" onclick="copyLink()">
+      <div class="sh-icon">⛓</div>
+      <div><div class="sh-title">Copy Shareable Link</div><div class="sh-desc">Full quote encoded into a URL — recipient sees the complete document instantly.</div></div>
+    </div>
+    <button class="modal-close" onclick="closeShare()">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────
+let lines = [];
+let zoom  = 0.80;
+const SYMS = { ZAR: 'R', USD: '$', EUR: '€', GBP: '£' };
+let sym = 'R';
+
+// ── Helpers ───────────────────────────────────────────────────────
+const $  = id => document.getElementById(id);
+const gv = id => ($( id )?.value || '').trim();
+const st = (id, v) => { const el = $(id); if (el) el.textContent = v || '—'; };
+const si = (id, v) => { const el = $(id); if (el) el.innerHTML  = v || '—'; };
+
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtDate(s) {
+  if (!s) return null;
+  const d = new Date(s + 'T00:00:00');
+  if (isNaN(d)) return null;
+  return d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Zoom ─────────────────────────────────────────────────────────
+function doZoom(delta) {
+  zoom = Math.min(1.3, Math.max(0.35, zoom + delta));
+  applyZoom();
+}
+
+function applyZoom() {
+  const wrap = $('qdocWrap');
+  wrap.style.transform = `scale(${zoom})`;
+  // Compensate the scaled height so the pane scrolls correctly
+  const docH = $('qdoc').offsetHeight || 1100;
+  wrap.style.marginBottom = (docH * zoom - docH) + 'px';
+  $('zoomVal').textContent = Math.round(zoom * 100) + '%';
+}
+
+// ── Line items ────────────────────────────────────────────────────
+function addLine(name='', desc='', qty=1, price=0) {
+  lines.push({ id: Date.now() + Math.random(), name, desc, qty, price });
+  renderLines();
+  update();
+}
+
+function removeLine(id) {
+  lines = lines.filter(l => l.id !== id);
+  renderLines();
+  update();
+}
+
+function updateLine(id, field, raw) {
+  const l = lines.find(l => l.id === id);
+  if (!l) return;
+  l[field] = (field === 'qty' || field === 'price') ? (parseFloat(raw) || 0) : raw;
+  // Update the live total for this card
+  const tv = document.querySelector(`[data-lineid="${id}"] .li-total-val`);
+  if (tv) tv.textContent = sym + ' ' + fmtNum(l.qty * l.price);
+  update();
+}
+
+function renderLines() {
+  $('liList').innerHTML = lines.map(l => `
+    <div class="li-card" data-lineid="${l.id}">
+      <div class="li-row1">
+        <div class="li-name-wrap">
+          <input class="li-input" placeholder="Service name"
+            value="${esc(l.name)}"
+            oninput="updateLine(${l.id},'name',this.value)">
+          <input class="li-input li-desc" placeholder="Description (optional)"
+            value="${esc(l.desc)}"
+            oninput="updateLine(${l.id},'desc',this.value)">
+        </div>
+        <div class="li-num-wrap">
+          <span class="li-num-label">Qty</span>
+          <input class="li-num" type="number" min="1" value="${l.qty}"
+            oninput="updateLine(${l.id},'qty',this.value)">
+        </div>
+        <div class="li-num-wrap">
+          <span class="li-num-label">Unit</span>
+          <input class="li-num" type="number" min="0" step="0.01" value="${l.price}"
+            oninput="updateLine(${l.id},'price',this.value)" style="width:68px;">
+        </div>
+        <button class="li-del" onclick="removeLine(${l.id})">×</button>
+      </div>
+      <div class="li-total-row">
+        <span class="li-total-label">Line total</span>
+        <span class="li-total-val">${sym} ${fmtNum(l.qty * l.price)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Build inclusion / exclusion list ─────────────────────────────
+function buildIEList(text, elId, type) {
+  const el = $(elId);
+  if (!el) return;
+  const raw = (text || '').trim();
+  if (!raw) {
+    el.innerHTML = `<li class="ie-empty">Not specified</li>`;
+    return;
+  }
+  const items = raw.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+  el.innerHTML = items.map(item =>
+    `<li class="ie-item ${type}-i"><span class="ie-dot"></span>${esc(item)}</li>`
+  ).join('');
+}
+
+// ── Main update ───────────────────────────────────────────────────
+function update() {
+
+  // Currency
+  sym = SYMS[gv('currency')] || 'R';
+
+  // ── Client & ref
+  const cn = gv('clientName');
+  st('p-client', cn || '—');
+  $('p-greet').textContent = cn ? `Dear ${cn},` : 'Dear Valued Client,';
+  st('p-ref',  gv('quoteNum') || '—');
+  st('p-date', fmtDate(gv('quoteDate')) || '—');
+  const validStr = fmtDate(gv('validUntil')) || '—';
+  st('p-valid',  validStr);
+  st('p-valid2', validStr);
+
+  // ── Destination
+  st('p-dest', gv('destination') || '—');
+
+  // ── Dates & auto-duration
+  const dep = gv('depDate'), ret = gv('retDate');
+  const datesStr = (dep && ret) ? `${fmtDate(dep)} – ${fmtDate(ret)}`
+                 : dep ? fmtDate(dep) : '—';
+  st('p-dates', datesStr);
+
+  const durEl   = $('duration');
+  const autoTag = $('dur-auto-tag');
+  if (dep && ret) {
+    const d1 = new Date(dep + 'T00:00:00');
+    const d2 = new Date(ret + 'T00:00:00');
+    const ms = d2 - d1;
+    if (ms > 0) {
+      const nights = Math.round(ms / 86400000);
+      const days   = nights + 1;
+      const str    = `${nights} night${nights !== 1 ? 's' : ''} · ${days} day${days !== 1 ? 's' : ''}`;
+      durEl.value    = str;
+      durEl.readOnly = true;
+      durEl.style.color = 'var(--gold)';
+      if (autoTag) autoTag.style.display = 'inline';
+    }
+  } else if (durEl.readOnly) {
+    durEl.readOnly = false;
+    durEl.style.color = '';
+    durEl.value = '';
+    if (autoTag) autoTag.style.display = 'none';
+  }
+
+  // ── Travellers + duration combined
+  const tv  = gv('travellers');
+  const dur = gv('duration');
+  const tdStr = [tv, dur].filter(Boolean).join(' · ');
+  st('p-travdur', tdStr || '—');
+
+  // ── Personal note
+  const note = gv('personalNote');
+  $('p-note').textContent = note || 'Your bespoke quotation has been carefully prepared by your dedicated VTravel consultant.';
+  $('p-msg').textContent  = note || 'Your bespoke quotation has been carefully prepared by your dedicated VTravel consultant.';
+
+  // ── Pricing table
+  const tbody = $('p-lines');
+  if (lines.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);font-style:italic;padding:16px 0;">Add services in the sidebar to populate this table.</td></tr>';
+  } else {
+    tbody.innerHTML = lines.map(l => {
+      const qty   = parseFloat(l.qty)   || 1;
+      const price = parseFloat(l.price) || 0;
+      const total = qty * price;
+      return `<tr>
+        <td>
+          <span class="p-name">${esc(l.name) || '—'}</span>
+          ${l.desc ? `<span class="p-desc">${esc(l.desc)}</span>` : ''}
+        </td>
+        <td class="c">${qty}</td>
+        <td class="r muted">${sym} ${fmtNum(price)}</td>
+        <td class="p-amount">${sym} ${fmtNum(total)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── Totals — computed fresh
+  const subtotal = lines.reduce((s, l) => s + (parseFloat(l.qty)||1) * (parseFloat(l.price)||0), 0);
+  const display  = lines.length ? `${sym} ${fmtNum(subtotal)}` : '—';
+  st('p-sub',   display);
+  st('p-total', display);
+  // Refresh line total labels in sidebar
+  document.querySelectorAll('.li-total-val').forEach((el, i) => {
+    if (lines[i]) el.textContent = `${sym} ${fmtNum((lines[i].qty||1)*(lines[i].price||0))}`;
+  });
+
+  // ── Inclusions / Exclusions
+  buildIEList(gv('inclusions'), 'p-inc', 'inc');
+  buildIEList(gv('exclusions'), 'p-exc', 'exc');
+
+  // ── Consultant footer
+  const cName  = gv('cName')  || 'VTravel';
+  const cEmail = gv('cEmail') || 'hello@vtravel.co.za';
+  const cPhone = gv('cPhone');
+  const cWeb   = gv('cWeb')   || 'vtravel.co.za';
+  $('p-contact').innerHTML =
+    `${esc(cName)}<br>${esc(cEmail)}${cPhone ? '<br>' + esc(cPhone) : ''}<br>${esc(cWeb)}`;
+
+  // Re-apply zoom to account for content height changes
+  requestAnimationFrame(applyZoom);
+}
+
+// ── Print / PDF ───────────────────────────────────────────────────
+function printDoc() {
+  showToast('Preparing PDF…');
+  $('qdocWrap').style.transform = 'none';
+  setTimeout(() => {
+    window.print();
+    setTimeout(applyZoom, 600);
+  }, 180);
+}
+
+function exportPDF() { closeShare(); printDoc(); }
+
+// ── Share ─────────────────────────────────────────────────────────
+function openShare()  { $('shareModal').classList.add('open'); }
+function closeShare() { $('shareModal').classList.remove('open'); }
+
+function emailQuote() {
+  closeShare();
+  const cn   = gv('clientName') || 'Client';
+  const dest = gv('destination') || 'your destination';
+  const ref  = gv('quoteNum') || '';
+  const sub  = lines.reduce((s,l) => s + (parseFloat(l.qty)||1)*(parseFloat(l.price)||0), 0);
+  const body =
+    `Dear ${cn},\n\nPlease find attached your bespoke VTravel quotation for ${dest}.\n\n` +
+    `Reference: ${ref}\nTotal Investment: ${sym} ${fmtNum(sub)}\n\n` +
+    `We look forward to crafting this journey for you.\n\n` +
+    `Warm regards,\n${gv('cName') || 'VTravel'}\n${gv('cEmail') || 'hello@vtravel.co.za'}\n${gv('cWeb') || 'vtravel.co.za'}`;
+  const subj = `VTravel Quotation · ${dest} · ${ref}`;
+  window.location.href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+
+function whatsappQuote() {
+  closeShare();
+  const cn   = gv('clientName') || 'there';
+  const dest = gv('destination') || 'your destination';
+  const sub  = lines.reduce((s,l) => s + (parseFloat(l.qty)||1)*(parseFloat(l.price)||0), 0);
+  const msg  =
+    `✦ VTravel Quotation\n\nDear ${cn}, your bespoke itinerary for *${dest}* is ready.\n\n` +
+    `Total Investment: *${sym} ${fmtNum(sub)}*\n\n` +
+    `Reply to confirm or discuss.\n\n_Sea the world differently._\n${gv('cWeb') || 'vtravel.co.za'}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function buildStatePayload() {
+  // Serialise the entire quote into a compact object
+  return {
+    v:    '1',                          // schema version
+    cn:   gv('clientName'),
+    ref:  gv('quoteNum'),
+    qd:   gv('quoteDate'),
+    vu:   gv('validUntil'),
+    dest: gv('destination'),
+    dep:  gv('depDate'),
+    ret:  gv('retDate'),
+    tv:   gv('travellers'),
+    dur:  gv('duration'),
+    cur:  gv('currency'),
+    inc:  gv('inclusions'),
+    exc:  gv('exclusions'),
+    msg:  gv('personalNote'),
+    cnm:  gv('cName'),
+    cem:  gv('cEmail'),
+    cph:  gv('cPhone'),
+    cwb:  gv('cWeb'),
+    li:   lines.map(l => ({ n: l.name, d: l.desc, q: l.qty, p: l.price }))
+  };
+}
+
+function copyLink() {
+  closeShare();
+  try {
+    const payload  = buildStatePayload();
+    const json     = JSON.stringify(payload);
+    const b64      = btoa(unescape(encodeURIComponent(json)));
+    const url      = window.location.href.split('?')[0] + '?q=' + encodeURIComponent(b64);
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('Full quote link copied — anyone with this link sees the complete document');
+    }).catch(() => {
+      // Fallback: prompt with URL if clipboard blocked
+      prompt('Copy this link:', url);
+    });
+  } catch(e) {
+    showToast('Error generating link: ' + e.message);
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const today = new Date().toISOString().split('T')[0];
+  $('quoteDate').value = today;
+  const yr = new Date().getFullYear();
+  const mo = String(new Date().getMonth()+1).padStart(2,'0');
+  $('quoteNum').value = `VT-${yr}${mo}-001`;
+  $('cWeb').value = 'vtravel.co.za';
+
+  // ── Load from URL if ?q= param present ──────────────────────────
+  const urlParams = new URLSearchParams(window.location.search);
+  const qParam    = urlParams.get('q');
+
+  if (qParam) {
+    try {
+      const json    = decodeURIComponent(escape(atob(decodeURIComponent(qParam))));
+      const payload = JSON.parse(json);
+      loadState(payload);
+      showToast('Quote loaded from shared link');
+    } catch(e) {
+      console.warn('Could not parse quote from URL:', e);
+      seedDefaults();
+    }
+  } else {
+    seedDefaults();
+  }
+
+  applyZoom();
+  update();
+});
+
+function seedDefaults() {
+  addLine('International Return Flights', 'Economy class, flexible ticket', 2, 18500);
+  addLine('5-Star Hotel Accommodation', '7 nights, breakfast included', 1, 42000);
+  addLine('Private Airport Transfers', 'Return, meet & greet service', 2, 3800);
+}
+
+function loadState(p) {
+  // Populate every sidebar field from the saved payload
+  const set = (id, val) => { const el = $(id); if (el && val !== undefined && val !== null) el.value = val; };
+
+  set('clientName',  p.cn);
+  set('quoteNum',    p.ref);
+  set('quoteDate',   p.qd);
+  set('validUntil',  p.vu);
+  set('destination', p.dest);
+  set('depDate',     p.dep);
+  set('retDate',     p.ret);
+  set('travellers',  p.tv);
+  set('currency',    p.cur);
+  set('inclusions',  p.inc);
+  set('exclusions',  p.exc);
+  set('personalNote',p.msg);
+  set('cName',       p.cnm);
+  set('cEmail',      p.cem);
+  set('cPhone',      p.cph);
+  set('cWeb',        p.cwb);
+
+  // Restore line items
+  lines = [];
+  if (Array.isArray(p.li)) {
+    p.li.forEach(l => addLine(l.n || '', l.d || '', l.q || 1, l.p || 0));
+  }
+
+  // Duration — let auto-calc handle it if dates present, else restore manual
+  if (p.dep && p.ret) {
+    // auto-calc will fire in update()
+  } else if (p.dur) {
+    set('duration', p.dur);
+  }
+}
+
+// Cmd/Ctrl+P → PDF
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'p') { e.preventDefault(); printDoc(); }
+});
+</script>
+</body>
+</html>
